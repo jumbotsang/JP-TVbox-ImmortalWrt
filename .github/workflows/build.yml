@@ -7,6 +7,7 @@ on:
         required: true
         default: v25.12.2
         type: string
+
 permissions:
   contents: write
 env:
@@ -15,6 +16,7 @@ env:
   CONFIG_FILE: JP-TVbox/.config
   DIY_SH: JP-TVbox/diy.sh
   TZ: Asia/Shanghai
+
 jobs:
   build:
     runs-on: ubuntu-22.04
@@ -29,6 +31,7 @@ jobs:
           haskell: true
           large-packages: true
           docker-images: true
+      
       - name: Initialize build environment
         run: |
           sudo apt-get update
@@ -44,11 +47,13 @@ jobs:
           sudo timedatectl set-timezone "$TZ"
           sudo mkdir -p /workdir
           sudo chown "$USER:$GROUPS" /workdir
+      
       - name: Clone ImmortalWrt source
         working-directory: /workdir
         run: |
           git clone --depth=1 --single-branch --branch "$REPO_BRANCH" "$REPO_URL" openwrt
           ln -s /workdir/openwrt "$GITHUB_WORKSPACE/openwrt"
+      
       - name: Update feeds and add required packages
         working-directory: openwrt
         run: |
@@ -56,6 +61,7 @@ jobs:
           ./scripts/feeds install -a
           chmod +x "$GITHUB_WORKSPACE/$DIY_SH"
           "$GITHUB_WORKSPACE/$DIY_SH"
+      
       - name: Load firmware configuration
         run: |
           cp "$GITHUB_WORKSPACE/$CONFIG_FILE" "$GITHUB_WORKSPACE/openwrt/.config"
@@ -66,6 +72,7 @@ jobs:
           make download -j8
           find dl -size -1024c -delete
           make -j"$(nproc)" || make -j1 V=s
+      
       - name: Package JP-TVbox image with Ophub
         if: ${{ success() && !cancelled() }}
         uses: ophub/amlogic-s9xxx-openwrt@main
@@ -78,6 +85,7 @@ jobs:
           auto_kernel: true
           openwrt_ip: 192.168.50.2
           builder_name: Jumbotsang
+      
       - name: Publish firmware release
         if: ${{ env.PACKAGED_STATUS == 'success' && !cancelled() }}
         uses: softprops/action-gh-release@v2
