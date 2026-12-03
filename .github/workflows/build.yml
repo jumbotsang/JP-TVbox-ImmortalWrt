@@ -79,7 +79,7 @@ jobs:
         with:
           openwrt_path: openwrt/bin/targets/armsr/armv8/*-armsr-armv8-generic-rootfs.tar.gz
           openwrt_board: jp-tvbox
-          kernel_repo: ophub/kernel
+          kernel_repo: jumbotsang/kernel
           kernel_usage: flippy
           openwrt_kernel: rk35xx
           auto_kernel: true
