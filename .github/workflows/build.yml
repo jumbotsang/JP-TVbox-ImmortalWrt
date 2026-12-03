@@ -81,7 +81,7 @@ jobs:
           openwrt_board: jp-tvbox
           kernel_repo: jumbotsang/kernel
           kernel_usage: flippy
-          openwrt_kernel: rk35xx
+          openwrt_kernel: 6.18.y
           auto_kernel: true
           openwrt_ip: 192.168.50.2
           builder_name: Jumbotsang
