@@ -74,6 +74,19 @@ jobs:
           find dl -size -1024c -delete
           make -j"$(nproc)" || make -j1 V=s
       
+      - name: Prepare Ophub JP-TVbox 6.18.y mapping
+        run: |
+          set -euo pipefail
+          custom_dir="$GITHUB_WORKSPACE/JP-TVbox/ophub-files"
+          mkdir -p "$custom_dir/etc"
+          mapping_file="$custom_dir/etc/model_database.conf"
+          curl -fsSL \
+            https://raw.githubusercontent.com/ophub/amlogic-s9xxx-openwrt/main/make-openwrt/openwrt-files/common-files/etc/model_database.conf \
+            -o "$mapping_file"
+          grep -qE '^[[:space:]]*[^#].*:jp-tvbox[[:space:]]*:yes[[:space:]]*$' "$mapping_file"
+          sed -i -E '/:jp-tvbox[[:space:]]*:yes[[:space:]]*$/ s/:rk35xx\/all/:stable\/6.18.y/' "$mapping_file"
+          grep -E '^[[:space:]]*[^#].*:jp-tvbox[[:space:]]*:yes[[:space:]]*$' "$mapping_file" | grep -q ':stable/6.18.y'
+      
       - name: Package JP-TVbox image with Ophub
         if: ${{ success() && !cancelled() }}
         uses: ophub/amlogic-s9xxx-openwrt@main
@@ -85,6 +98,7 @@ jobs:
           openwrt_kernel: 6.18.y
           auto_kernel: true
           openwrt_ip: 192.168.50.2
+          openwrt_files: JP-TVbox/ophub-files
           builder_name: Jumbotsang
       
       - name: Publish firmware release
