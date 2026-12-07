@@ -19,6 +19,32 @@ grep -q '^src-git nikki ' feeds.conf.default || \
 ./scripts/feeds update nikki
 ./scripts/feeds install -a -p nikki
 
+# Persist AdGuard Home configuration, query logs, statistics, and filter data
+# on the router's writable root filesystem instead of the volatile /var path.
+mkdir -p files/etc/config files/etc/uci-defaults
+cat > files/etc/config/adguardhome <<'EOF'
+config adguardhome 'config'
+    option config_file '/root/AdGuardHome/AdGuardHome.yaml'
+    option work_dir '/root/AdGuardHome'
+    option user 'adguardhome'
+    option group 'adguardhome'
+    option verbose '0'
+    option gc '0'
+    option maxprocs '0'
+    option memlimit '0'
+EOF
+
+# /root is private by default. Allow path traversal only, and keep the
+# AdGuard Home data directory private under its unprivileged service account.
+cat > files/etc/uci-defaults/00-adguardhome-storage <<'EOF'
+#!/bin/sh
+chmod 0711 /root
+mkdir -p /root/AdGuardHome
+chown adguardhome:adguardhome /root/AdGuardHome
+chmod 0700 /root/AdGuardHome
+EOF
+chmod 0755 files/etc/uci-defaults/00-adguardhome-storage
+
 # BusyBox tar in OpenWrt does not necessarily auto-detect gzip archives.
 # Make the kernel updater explicitly decompress gzip before extracting tar.
 KERNEL_UPDATE_SCRIPT="package/luci-app-amlogic/root/usr/share/amlogic/amlogic_check_kernel.sh"
