@@ -20,7 +20,7 @@ env:
 jobs:
   build:
     # Ophub's packer uses cp --update=none, which requires GNU coreutils 9.0+.
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - name: Checkout project
         uses: actions/checkout@v4
