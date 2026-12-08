@@ -8,7 +8,6 @@ GitHub Actions project for building an ImmortalWrt ARMv8 root filesystem and pac
 - Source: ImmortalWrt `v25.12.2` by default
 - Kernel: Ophub/Flippy `rk35xx` series, automatically selecting the latest compatible release
 - Required LuCI packages: Crystal Box (`luci-app-amlogic`) and Nikki (`luci-app-nikki`)
-- DNS filtering: AdGuardHome (`adguardhome`) with its LuCI management page (`luci-app-adguardhome`)
 - Theme: Argon (`luci-theme-argon`)
 - Default LAN address: `192.168.50.2`
 
