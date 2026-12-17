@@ -98,6 +98,7 @@ jobs:
           openwrt_kernel: 6.18.y
           auto_kernel: true
           openwrt_ip: 192.168.50.2
+          openwrt_size: 512/2048
           openwrt_files: JP-TVbox/ophub-files
           builder_name: Jumbotsang
       
